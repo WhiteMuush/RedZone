@@ -77,7 +77,7 @@ Content, and nothing else:
 - `LANG=C.UTF-8`.
 - Runtimes and build tools for the languages the toolkits use or will use: Bash, Python 3 with pipx, a C toolchain, Go.
 - `git`, `curl`, `ca-certificates`.
-- A non-root user `operator` (UID 1000), set as the default user.
+- A non-root user `redzone` (UID 1000), set as the default user. (`operator` cannot be used: Debian already ships a system group with that name.)
 
 Build tools stay in the image on purpose: toolkits will compile C and Go code. This is a trade-off against image size, accepted because it makes "it just works" possible.
 
@@ -112,7 +112,6 @@ name=nuke
 entry=nuke.sh
 packages=iproute2 stress-ng
 binaries=kubectl helm
-apt_repos=
 caps=
 network=host
 mounts=kube
@@ -123,12 +122,12 @@ cpus=2
 
 - `packages`: Debian packages, installed with `apt`.
 - `binaries`: tools that are not in Debian (`kubectl`, `helm`). The manager installs them from a list of known tools, each pinned to a version and a SHA-256 checksum.
-- `apt_repos`: extra repositories. The only one supported is `kali`, added with its pinned key and an apt priority below Debian, so it never replaces Debian packages.
+- `apt_repos` (added with the toolkit migrations, plan 4): extra repositories. The only one planned is `kali`, added with its pinned key and an apt priority below Debian, so it never replaces Debian packages.
 - `caps`: Linux capabilities to add, for example `NET_RAW NET_ADMIN` for Kraken. Empty means none.
 - `network`: `private` (default) or `host`.
-- `mounts`: optional host folders. Only `kube` exists in v1: `~/.kube`, read-only.
+- `mounts`: optional host folders. Only `kube` exists in v1: `~/.kube`, read-only, mounted at `/run/redzone/kube` with `KUBECONFIG` pointing to it.
 - `host_modules`: kernel modules the host must have loaded.
-- `memory`, `cpus`: resource limits. Defaults: `2g` and `2`.
+- `memory`, `cpus`, `pids`: resource limits. Defaults: `2g`, `2` and `1024`.
 
 ## 5. Launch flow
 
@@ -168,16 +167,16 @@ A toolkit release is a GitHub release with a signed source archive and a signed 
 
 Every run uses:
 
-- user `operator`, never root;
+- user `redzone` (UID 1000), never root; `HOME=/tmp` and working directory `/data`;
 - `--cap-drop=ALL`, then only the `caps` from `box.conf`;
 - `--security-opt=no-new-privileges`;
 - `--read-only`, with `/tmp` as tmpfs and `/data` as the only writable mount;
 - the toolkit folder mounted read-only at `/opt/toolkit`;
 - no home directory, no host socket, no `--privileged`, ever;
 - default seccomp and SELinux/AppArmor profiles, never disabled;
-- `--memory`, `--cpus`, `--pids-limit` from `box.conf`;
+- `--memory`, `--cpus`, `--pids-limit` from `box.conf` (`memory`, `cpus`, `pids`);
 - `--network=private` unless `box.conf` asks for `host`;
-- podman rootless with `--userns=keep-id`, so files in `/data` belong to the user.
+- podman rootless with `--userns=keep-id:uid=1000,gid=1000`, so files in `/data` belong to the user; other runtimes use `--user <host uid>:<host gid>`.
 
 ### Docker
 
@@ -187,9 +186,14 @@ Docker in its classic rootful mode gives root-equivalent access to anyone who co
 
 A container shares the host kernel. A kernel vulnerability can allow an escape. Users who need full isolation should run the toolkits in a VM (Bull).
 
-### Risk to validate first
+### Capabilities for a non-root user (spike, 2026-11-24)
 
-The `operator` user is not root. In some runtimes, capabilities added with `--cap-add` are not effective for a non-root user unless they are also ambient capabilities. Kraken needs `NET_RAW` for nmap. The first implementation task is a spike that proves `nmap -sS` works as `operator` with only `NET_RAW` and `NET_ADMIN`, under rootless podman and rootless docker. If it does not, the fallback is file capabilities (`setcap`) on the specific binaries in the toolkit layer.
+Checked on Fedora 45, rootless podman, Debian 13 image, user UID 1000, `--cap-drop=ALL --cap-add NET_RAW --cap-add NET_ADMIN --security-opt=no-new-privileges --read-only`:
+
+- `CapEff` and `CapAmb` are both `0x3000` (NET_ADMIN + NET_RAW, nothing else).
+- `nmap --privileged -sS` works with the plain Debian binary. No `setcap` is needed.
+
+Still open: docker. Docker may not put added capabilities in the ambient set for a non-root user. The CI integration job runs the security tests on docker too, marked as a known gap until plan 3 settles it.
 
 ## 8. Error handling
 
