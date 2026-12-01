@@ -14,14 +14,14 @@ rz_run_args() {
         --cap-drop=ALL
         --security-opt=no-new-privileges
         --read-only
-        --tmpfs /tmp:rw,nosuid,nodev,size=512m
+        --tmpfs "/tmp:rw,nosuid,nodev,size=512m"
         --memory "${RZ_MEMORY}" --cpus "${RZ_CPUS}" --pids-limit "${RZ_PIDS}"
         -e HOME=/tmp -e LANG=C.UTF-8 -e REDZONE=1 -e REDZONE_DATA=/data
         -v "${tk}:/opt/toolkit:ro,z"
         -v "${data}:/data:rw,z"
         -w /data)
     if [[ "${rt}" == podman && "${rootless}" == 1 ]]; then
-        a+=(--userns=keep-id:uid=1000,gid=1000 --user 1000:1000)
+        a+=("--userns=keep-id:uid=1000,gid=1000" --user 1000:1000)
     else
         a+=(--user "$(id -u):$(id -g)")
     fi
