@@ -1,0 +1,18 @@
+# RedZone base image: the shared, minimal Debian every toolkit layer builds on.
+FROM docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+# Build tools stay on purpose: toolkits compile C and Go code (see spec 4.2).
+RUN export DEBIAN_FRONTEND=noninteractive \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends \
+        bash ca-certificates curl git \
+        python3 python3-venv pipx \
+        build-essential golang-go \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --uid 1000 --user-group --create-home --shell /bin/bash redzone
+
+USER redzone
+WORKDIR /data

@@ -19,3 +19,27 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck bats
       - name: Lint and unit tests
         run: scripts/test.sh
+
+  integration:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [podman, docker]
+    # docker: non-root capabilities are a known gap until plan 3 (spec section 7).
+    continue-on-error: ${{ matrix.runtime == 'docker' }}
+    env:
+      RZ_RUNTIME: ${{ matrix.runtime }}
+      RZ_IT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Build the base image
+        run: image/build.sh
+      - name: Integration tests
+        run: bats tests/image.bats
