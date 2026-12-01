@@ -1,0 +1,43 @@
+setup() {
+    load helper
+    rz_load
+    RZ_NAME=nuke RZ_PACKAGES="iproute2 stress-ng" RZ_BINARIES="kubectl helm"
+}
+
+@test "the recipe starts from the base and ends as the redzone user" {
+    run rz_layer_containerfile localhost/redzone-base:dev amd64
+    [ "$status" -eq 0 ]
+    [ "${lines[0]}" = "FROM localhost/redzone-base:dev" ]
+    [ "${lines[1]}" = "USER root" ]
+    [ "${lines[-1]}" = "USER redzone" ]
+}
+
+@test "packages are installed with apt, without recommends" {
+    run rz_layer_containerfile base amd64
+    [[ "$output" == *"apt-get install -y --no-install-recommends iproute2 stress-ng"* ]]
+}
+
+@test "binaries are downloaded and checked against their pinned sha256" {
+    run rz_layer_containerfile base amd64
+    [[ "$output" == *"c04487523e7aa7d1493f7808174c899db93d7a9cf57531420cd76b9bd415f8f4  /tmp/kubectl\" | sha256sum -c -"* ]]
+    [[ "$output" == *"tar -xzf /tmp/helm.tgz -C /tmp linux-amd64/helm"* ]]
+}
+
+@test "no apt step when there are no packages" {
+    RZ_PACKAGES=""
+    run rz_layer_containerfile base amd64
+    [[ "$output" != *apt-get* ]]
+}
+
+@test "an arch without a pinned build is refused" {
+    run rz_layer_containerfile base riscv64
+    [ "$status" -eq 1 ]
+}
+
+@test "the tag is stable and changes with the recipe or the base" {
+    a="$(rz_layer_tag sha256:base1 "recipe-a")"
+    [[ "${a}" =~ ^localhost/redzone-nuke:[0-9a-f]{12}$ ]]
+    [ "$(rz_layer_tag sha256:base1 "recipe-a")" = "${a}" ]
+    [ "$(rz_layer_tag sha256:base1 "recipe-b")" != "${a}" ]
+    [ "$(rz_layer_tag sha256:base2 "recipe-a")" != "${a}" ]
+}
