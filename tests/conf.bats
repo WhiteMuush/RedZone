@@ -1,0 +1,70 @@
+setup() {
+    load helper
+    rz_load
+    CONF="${BATS_TEST_TMPDIR}/box.conf"
+}
+
+conf() { printf '%s\n' "$@" > "${CONF}"; }
+
+@test "a full box.conf is loaded" {
+    conf "# Nuke" "name=nuke" "entry=nuke.sh" "packages=iproute2 stress-ng" \
+         "binaries=kubectl helm" "caps=NET_RAW NET_ADMIN" "network=host" "mounts=kube" \
+         "host_modules=ip_tables sch_netem" "memory=4g" "cpus=1.5" "pids=2048" ""
+    rz_conf_load "${CONF}"
+    [ "${RZ_NAME}" = nuke ]
+    [ "${RZ_ENTRY}" = nuke.sh ]
+    [ "${RZ_PACKAGES}" = "iproute2 stress-ng" ]
+    [ "${RZ_BINARIES}" = "kubectl helm" ]
+    [ "${RZ_CAPS}" = "NET_RAW NET_ADMIN" ]
+    [ "${RZ_NETWORK}" = host ]
+    [ "${RZ_MOUNTS}" = kube ]
+    [ "${RZ_HOST_MODULES}" = "ip_tables sch_netem" ]
+    [ "${RZ_MEMORY}" = 4g ]
+    [ "${RZ_CPUS}" = 1.5 ]
+    [ "${RZ_PIDS}" = 2048 ]
+}
+
+@test "defaults apply when only name and entry are given" {
+    conf "name=demo" "entry=run.sh"
+    rz_conf_load "${CONF}"
+    [ "${RZ_NETWORK}" = private ]
+    [ "${RZ_CAPS}" = "" ]
+    [ "${RZ_MEMORY}" = 2g ]
+    [ "${RZ_CPUS}" = 2 ]
+    [ "${RZ_PIDS}" = 1024 ]
+}
+
+@test "a missing file fails with a fix line" {
+    run rz_conf_load "${BATS_TEST_TMPDIR}/nope.conf"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"fix:"* ]]
+}
+
+@test "name and entry are required" {
+    conf "entry=run.sh"
+    run rz_conf_load "${CONF}"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"'name' is missing"* ]]
+}
+
+@test "dangerous or unknown values are refused" {
+    local bad
+    for bad in "caps=SYS_ADMIN" "network=bridge" "mounts=home" "entry=../escape.sh" \
+               "entry=/abs.sh" "name=Bad_Name" "binaries=netcat" "memory=lots" \
+               "packages=nmap;rm" "colour=red" "just text" "cpus=0.0" "cpus=0"; do
+        conf "name=demo" "entry=run.sh" "${bad}"
+        run rz_conf_load "${CONF}"
+        [ "$status" -eq 1 ] || { echo "accepted: ${bad}"; return 1; }
+    done
+}
+
+@test "glob patterns in caps and binaries are not expanded" {
+    local bad
+    cd "${BATS_TEST_TMPDIR}"
+    touch NET_RAW kubectl
+    for bad in "caps=NET_RA?" "caps=*" "binaries=kubect?" "binaries=*"; do
+        conf "name=demo" "entry=run.sh" "${bad}"
+        run rz_conf_load "${CONF}"
+        [ "$status" -eq 1 ] || { echo "accepted: ${bad}"; return 1; }
+    done
+}
