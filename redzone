@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# redzone: run WhiteMuush toolkits in a fresh, hardened Debian box.
+set -euo pipefail
+
+RZ_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+readonly RZ_ROOT
+readonly RZ_VERSION="0.1.0"
+
+for _rz_lib in "${RZ_ROOT}"/lib/*.sh; do
+    # shellcheck source=/dev/null
+    source "${_rz_lib}"
+done
+unset _rz_lib
+
+rz_usage() {
+    printf 'Usage: redzone run <toolkit_dir>\n       redzone version\n'
+}
+
+main() {
+    case "${1:-}" in
+        run)               shift; rz_cmd_run "$@" ;;
+        version|--version) printf 'redzone %s\n' "${RZ_VERSION}" ;;
+        ""|help|-h|--help) rz_usage ;;
+        *)                 rz_fail "unknown command: $1" "Run: redzone help"; exit 1 ;;
+    esac
+}
+
+main "$@"
