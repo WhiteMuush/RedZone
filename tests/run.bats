@@ -19,12 +19,16 @@ EOF
     printf '#!/usr/bin/env bash\necho hi\n' > "${TK}/run.sh"
 }
 
-redzone() {
+# rz <args...>: the redzone CLI with stubbed runtime and private folders.
+rz() {
     run env PATH="${STUB}:/usr/bin:/bin" RZ_RUNTIME=podman STUB_LOG="${LOG}" \
         HOME="${BATS_TEST_TMPDIR}/home" XDG_DATA_HOME="${BATS_TEST_TMPDIR}/data" \
+        XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config" \
         RZ_SYS_MODULE_DIR="${BATS_TEST_TMPDIR}/sys" STUB_NO_LAYER="${STUB_NO_LAYER:-}" \
-        "${RZ_ROOT}/redzone" run "$@"
+        "${RZ_ROOT}/redzone" "$@"
 }
+
+redzone() { rz run "$@"; }
 
 @test "run starts a hardened box for the toolkit" {
     redzone "${TK}"
@@ -71,4 +75,41 @@ redzone() {
     redzone "${TK}"
     [ "$status" -eq 1 ]
     [[ "$output" == *".kube not found"* ]]
+}
+
+@test "a run by path registers the call name" {
+    printf 'call_name=dm\n' >> "${TK}/box.conf"
+    redzone "${TK}"
+    [ "$status" -eq 0 ]
+    grep -qx "dm=${TK}" "${BATS_TEST_TMPDIR}/config/redzone/toolkits"
+}
+
+@test "a registered toolkit runs by name from any folder" {
+    redzone "${TK}"
+    : > "${LOG}"
+    cd "${BATS_TEST_TMPDIR}/home"
+    rz demo
+    [ "$status" -eq 0 ]
+    grep -q 'bash /opt/toolkit/run.sh$' "${LOG}"
+    : > "${LOG}"
+    redzone demo
+    [ "$status" -eq 0 ]
+    grep -q 'bash /opt/toolkit/run.sh$' "${LOG}"
+}
+
+@test "an unknown name explains how to register it" {
+    cd "${BATS_TEST_TMPDIR}/home"
+    rz nuke
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"unknown command or toolkit: nuke"* ]]
+    [[ "$output" == *"redzone run ."* ]]
+}
+
+@test "a registered folder that moved explains how to fix it" {
+    redzone "${TK}"
+    mv "${TK}" "${TK}-moved"
+    rz demo
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"toolkit folder not found"* ]]
+    [[ "$output" == *"redzone run ."* ]]
 }

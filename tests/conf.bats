@@ -68,3 +68,32 @@ conf() { printf '%s\n' "$@" > "${CONF}"; }
         [ "$status" -eq 1 ] || { echo "accepted: ${bad}"; return 1; }
     done
 }
+
+@test "call_name defaults to name" {
+    conf "name=nuke" "entry=nuke.sh"
+    rz_conf_load "${CONF}"
+    [ "${RZ_CALL_NAME}" = nuke ]
+}
+
+@test "call_name can differ from name" {
+    conf "name=nuke" "entry=nuke.sh" "call_name=nk"
+    rz_conf_load "${CONF}"
+    [ "${RZ_CALL_NAME}" = nk ]
+}
+
+@test "call_name follows the name rules" {
+    conf "name=nuke" "entry=nuke.sh" "call_name=Nuke Box"
+    run rz_conf_load "${CONF}"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"invalid value for 'call_name'"* ]]
+}
+
+@test "call_name cannot shadow a redzone command" {
+    local c
+    for c in run version help; do
+        conf "name=nuke" "entry=nuke.sh" "call_name=${c}"
+        run rz_conf_load "${CONF}"
+        [ "$status" -eq 1 ]
+        [[ "$output" == *"reserved"* ]]
+    done
+}

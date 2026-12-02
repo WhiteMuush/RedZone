@@ -13,7 +13,7 @@ done
 unset _rz_lib
 
 rz_usage() {
-    printf 'Usage: redzone run <toolkit_dir>\n       redzone version\n'
+    printf 'Usage: redzone run <toolkit_dir>\n       redzone run <call_name>\n       redzone <call_name>\n       redzone version\n'
 }
 
 main() {
@@ -21,7 +21,13 @@ main() {
         run)               shift; rz_cmd_run "$@" ;;
         version|--version) printf 'redzone %s\n' "${RZ_VERSION}" ;;
         ""|help|-h|--help) rz_usage ;;
-        *)                 rz_fail "unknown command: $1" "Run: redzone help"; exit 1 ;;
+        *)
+            if rz_registry_get "$1" >/dev/null; then
+                rz_cmd_run "$@"
+            else
+                rz_fail "unknown command or toolkit: $1" "Run the toolkit once from its folder: cd <toolkit_dir> && redzone run .  (or see: redzone help)"
+                exit 1
+            fi ;;
     esac
 }
 
