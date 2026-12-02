@@ -48,3 +48,8 @@ has_pair() {
     done
     return 1
 }
+
+# The version the redzone script declares, so tests survive a release bump.
+rz_version() {
+    sed -n 's/^readonly RZ_VERSION="\(.*\)"$/\1/p' "${RZ_ROOT}/redzone"
+}

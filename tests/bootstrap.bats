@@ -74,7 +74,7 @@ run_installer() {
     [ -L "${BIN}/redzone" ]
     [ "$(readlink -f "${BIN}/redzone")" = "${T}/data/redzone/app/9.9.9/redzone" ]
     run env PATH="${SYS}" "${BIN}/redzone" version
-    [ "$output" = "redzone 0.1.0" ]
+    [ "$output" = "redzone $(rz_version)" ]
 }
 
 @test "a checksum mismatch installs nothing" {
