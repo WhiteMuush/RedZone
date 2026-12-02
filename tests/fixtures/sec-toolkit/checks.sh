@@ -9,7 +9,7 @@ check() {
 
 check "not root"              '[[ "$(id -u)" != 0 ]]'
 check "no new privileges"     'grep -q "^NoNewPrivs:[[:space:]]*1$" /proc/self/status'
-check "only NET_RAW"          'grep -q "^CapEff:[[:space:]]*0000000000002000$" /proc/self/status'
+check "only NET_RAW ($(grep ^CapEff /proc/self/status | tr -s "\t " " "))" 'grep -q "^CapEff:[[:space:]]*0000000000002000$" /proc/self/status'
 check "root fs read-only"     '! touch /etc/rz-probe 2>/dev/null'
 check "toolkit read-only"     '! touch /opt/toolkit/rz-probe 2>/dev/null'
 check "data writable"         'touch /data/rz-probe && rm -f /data/rz-probe'
