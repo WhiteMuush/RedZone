@@ -1,0 +1,53 @@
+# RedZone
+
+RedZone runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Linux distro.
+
+- One shared Debian 13 base, the same for every toolkit.
+- A new box at every run, removed when the toolkit exits.
+- Least privilege: non-root user, no added rights unless the toolkit declares them, read-only system.
+- Your data stays on your machine, in `~/.local/share/redzone/<toolkit>/`.
+
+## Requirements
+
+- Linux, x86_64 or aarch64.
+- podman (recommended, rootless) or docker.
+
+## Quick start (local build)
+
+```bash
+image/build.sh                  # build the base image once
+./redzone run ~/path/to/Nuke    # run a toolkit that has a box.conf
+```
+
+## box.conf
+
+Each toolkit declares what it needs at its root:
+
+```ini
+name=nuke
+entry=nuke.sh
+packages=iproute2 stress-ng
+binaries=kubectl helm
+caps=
+network=host
+mounts=kube
+host_modules=ip_tables sch_netem
+memory=2g
+cpus=2
+pids=1024
+```
+
+Only `name` and `entry` are required. Allowed capabilities: `NET_RAW`, `NET_ADMIN`, `NET_BIND_SERVICE`.
+
+## Security model
+
+See `docs/superpowers/specs/2026-11-24-redzone-design.md`, sections 6 and 7.
+A box shares the host kernel. For full isolation, run the toolkits in a VM.
+With docker, a box that declares caps starts as root with only SETUID, SETGID and SETPCAP, then `setpriv` drops to your user with the declared caps. Rootless podman needs no such step.
+
+## Development
+
+```bash
+scripts/test.sh                                         # lint + unit tests
+image/build.sh && RZ_IT=1 bats tests/image.bats tests/security.bats   # integration
+```
