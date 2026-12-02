@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
 # lib/run.sh: `redzone run`, the whole launch flow (spec section 5). Source-only.
 
-# rz_cmd_run <toolkit_dir>
+# rz_cmd_run <toolkit_dir|call_name>
 rz_cmd_run() {
-    local tk rt rootless=0 arch base layer data tty=0
+    local arg="${1:-}" dir tk rt rootless=0 arch base layer data tty=0 by_name=0
     local -a mods=() missing=() args=()
+    local register_hint="Run the toolkit once from its folder: cd <toolkit_dir> && redzone run ."
 
-    [[ -n "${1:-}" ]] || { rz_fail "no toolkit folder given" "Usage: redzone run <toolkit_dir>"; return 1; }
-    tk="$(cd -- "$1" 2>/dev/null && pwd -P)" \
-        || { rz_fail "toolkit folder not found: $1" "Check the path and try again."; return 1; }
+    [[ -n "${arg}" ]] || { rz_fail "no toolkit folder given" "Usage: redzone run <toolkit_dir|call_name>"; return 1; }
+    # A bare word is a call name first, so `redzone run nuke` never depends on the current folder.
+    if [[ "${arg}" != */* && "${arg}" != . && "${arg}" != .. ]] && dir="$(rz_registry_get "${arg}")"; then
+        by_name=1
+    else
+        dir="${arg}"
+    fi
+    if ! tk="$(cd -- "${dir}" 2>/dev/null && pwd -P)"; then
+        if (( by_name )); then
+            rz_fail "toolkit folder not found: ${dir} (registered for ${arg})" "The folder moved? ${register_hint}"
+        else
+            rz_fail "toolkit folder not found: ${dir}" "Check the path. ${register_hint}"
+        fi
+        return 1
+    fi
     rz_conf_load "${tk}/box.conf" || return 1
     [[ -f "${tk}/${RZ_ENTRY}" ]] \
         || { rz_fail "entry script not found: ${RZ_ENTRY}" "Fix 'entry' in ${tk}/box.conf."; return 1; }
+    (( by_name )) || _rz_run_register "${tk}"
     if [[ " ${RZ_MOUNTS} " == *" kube "* && ! -d "${HOME}/.kube" ]]; then
         rz_fail "${HOME}/.kube not found, ${RZ_NAME} needs cluster access" "Create a cluster or copy a kubeconfig to ~/.kube/config."
         return 1
@@ -42,4 +56,17 @@ rz_cmd_run() {
     mapfile -t args < <(rz_run_args "${rt}" "${rootless}" "${layer}" "${tk}" "${data}" "${tty}")
     rz_ok "Entering the ${RZ_NAME} box (${rt}). Data: ${data}"
     exec "${rt}" "${args[@]}"
+}
+
+# _rz_run_register <toolkit_dir>: remember call_name -> folder; never blocks a run.
+_rz_run_register() {
+    local tk="$1" known=""
+    [[ "${tk}" != *$'\n'* ]] || return 0
+    known="$(rz_registry_get "${RZ_CALL_NAME}" || true)"
+    [[ "${known}" != "${tk}" ]] || return 0
+    if rz_registry_set "${RZ_CALL_NAME}" "${tk}"; then
+        rz_info "Registered: 'redzone ${RZ_CALL_NAME}' now runs ${tk} from any folder."
+    else
+        rz_warn "could not save the call name ${RZ_CALL_NAME}, use the folder path to run it."
+    fi
 }

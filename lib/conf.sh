@@ -6,8 +6,11 @@
 # Capabilities a toolkit may request. Anything else is refused.
 RZ_CAPS_ALLOWED=(NET_RAW NET_ADMIN NET_BIND_SERVICE)
 
+# redzone commands: a call_name equal to one of them could never be reached.
+RZ_RESERVED_NAMES=(run version help)
+
 _rz_conf_reset() {
-    RZ_NAME="" RZ_ENTRY="" RZ_PACKAGES="" RZ_BINARIES="" RZ_CAPS=""
+    RZ_NAME="" RZ_CALL_NAME="" RZ_ENTRY="" RZ_PACKAGES="" RZ_BINARIES="" RZ_CAPS=""
     RZ_NETWORK="private" RZ_MOUNTS="" RZ_HOST_MODULES=""
     RZ_MEMORY="2g" RZ_CPUS="2" RZ_PIDS="1024"
 }
@@ -58,6 +61,9 @@ rz_conf_load() {
             name)
                 [[ "${val}" =~ ^[a-z0-9][a-z0-9-]{0,31}$ ]] || { _rz_conf_bad "${n}" name "lowercase letters, digits and dashes"; return 1; }
                 RZ_NAME="${val}" ;;
+            call_name)
+                [[ "${val}" =~ ^[a-z0-9][a-z0-9-]{0,31}$ ]] || { _rz_conf_bad "${n}" call_name "lowercase letters, digits and dashes"; return 1; }
+                RZ_CALL_NAME="${val}" ;;
             entry)
                 [[ "${val}" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ && "${val}" != *..* ]] || { _rz_conf_bad "${n}" entry "a relative path inside the toolkit, like nuke.sh"; return 1; }
                 RZ_ENTRY="${val}" ;;
@@ -90,10 +96,15 @@ rz_conf_load() {
                 [[ "${val}" =~ ^[1-9][0-9]*$ ]] || { _rz_conf_bad "${n}" pids "a whole number like 1024"; return 1; }
                 RZ_PIDS="${val}" ;;
             *)
-                rz_fail "box.conf line ${n}: unknown key '${key}'" "Allowed keys: name entry packages binaries caps network mounts host_modules memory cpus pids"
+                rz_fail "box.conf line ${n}: unknown key '${key}'" "Allowed keys: name call_name entry packages binaries caps network mounts host_modules memory cpus pids"
                 return 1 ;;
         esac
     done < "${file}"
     [[ -n "${RZ_NAME}" ]]  || { rz_fail "box.conf: 'name' is missing" "Add a line like: name=nuke"; return 1; }
     [[ -n "${RZ_ENTRY}" ]] || { rz_fail "box.conf: 'entry' is missing" "Add a line like: entry=nuke.sh"; return 1; }
+    RZ_CALL_NAME="${RZ_CALL_NAME:-${RZ_NAME}}"
+    if [[ " ${RZ_RESERVED_NAMES[*]} " == *" ${RZ_CALL_NAME} "* ]]; then
+        rz_fail "box.conf: '${RZ_CALL_NAME}' is reserved by redzone" "Set another call_name, for example: call_name=${RZ_NAME}-tk"
+        return 1
+    fi
 }
