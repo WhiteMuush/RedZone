@@ -12,6 +12,21 @@ RedZone runs any toolkit or script in a fresh, hardened Debian box, on any Linux
 - Linux, x86_64 or aarch64.
 - podman (recommended, rootless) or docker.
 
+## Install
+
+```bash
+curl -fsSL https://github.com/WhiteMuush/RedZone/releases/latest/download/install.sh | bash
+```
+
+The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (one-time, a few minutes) and links `redzone` into `~/.local/bin`. Run the same command again to update. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
+
+Then, once per toolkit, from its folder:
+
+```bash
+cd ~/path/to/Nuke && redzone run .   # runs it and registers its call_name
+redzone nuke                          # afterwards, from any folder
+```
+
 ## Quick start (local build)
 
 ```bash
@@ -54,5 +69,6 @@ With docker, a box that declares caps starts as root with only SETUID, SETGID an
 
 ```bash
 scripts/test.sh                                         # lint + unit tests
+scripts/release.sh publish 0.2.0                        # after tagging v0.2.0: archive + install.sh on GitHub
 image/build.sh && RZ_IT=1 bats tests/image.bats tests/security.bats   # integration
 ```

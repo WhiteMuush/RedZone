@@ -11,6 +11,8 @@ source "${RZ_ROOT}/lib/log.sh"
 readonly BIN_DIR="${RZ_BIN_DIR:-${HOME}/.local/bin}"
 readonly LINK="${BIN_DIR}/redzone"
 readonly TARGET="${RZ_ROOT}/redzone"
+# Same folder as APP_ROOT in bootstrap/redzone-bootstrap.sh: releases live there.
+readonly APP_ROOT="${XDG_DATA_HOME:-${HOME}/.local/share}/redzone/app"
 
 usage() {
     printf 'Usage: scripts/install.sh [--uninstall]\n' >&2
@@ -20,9 +22,19 @@ is_our_link() {
     [[ -L "${LINK}" && "$(readlink -f -- "${LINK}")" == "$(readlink -f -- "${TARGET}")" ]]
 }
 
+# A link into APP_ROOT comes from an installed release: updating may replace it.
+is_release_link() {
+    [[ -L "${LINK}" && "$(readlink -- "${LINK}")" == "${APP_ROOT}/"* ]]
+}
+
 ensure_link() {
     if is_our_link; then
         rz_ok "redzone already installed: ${LINK}"
+        return 0
+    fi
+    if is_release_link; then
+        ln -sfn -- "${TARGET}" "${LINK}"
+        rz_ok "redzone updated: ${LINK} -> ${TARGET}"
         return 0
     fi
     if [[ -e "${LINK}" || -L "${LINK}" ]]; then
