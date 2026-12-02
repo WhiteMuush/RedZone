@@ -16,8 +16,11 @@ RedZone runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Lin
 
 ```bash
 image/build.sh                  # build the base image once
-./redzone run ~/path/to/Nuke    # run a toolkit that has a box.conf
+scripts/install.sh              # link redzone into ~/.local/bin
+redzone run ~/path/to/Nuke      # run a toolkit that has a box.conf, from any folder
 ```
+
+The command is a link to this clone, so `git pull` updates it. Remove it with `scripts/install.sh --uninstall`.
 
 ## box.conf
 
