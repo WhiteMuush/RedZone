@@ -1,6 +1,6 @@
 # RedZone
 
-RedZone runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Linux distro.
+RedZone runs the your toolkits or any scripts in a fresh, hardened Debian box, on any Linux distro.
 
 - One shared Debian 13 base, the same for every toolkit.
 - A new box at every run, removed when the toolkit exits.
