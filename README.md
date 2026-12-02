@@ -1,6 +1,6 @@
 # RedZone
 
-RedZone runs the your toolkits or any scripts in a fresh, hardened Debian box, on any Linux distro.
+RedZone runs any toolkit or script in a fresh, hardened Debian box, on any Linux distro.
 
 - One shared Debian 13 base, the same for every toolkit.
 - A new box at every run, removed when the toolkit exits.
@@ -47,7 +47,7 @@ Only `name` and `entry` are required. `call_name` defaults to `name`: the first 
 ## Security model
 
 See `docs/superpowers/specs/2026-11-24-redzone-design.md`, sections 6 and 7.
-A box shares the host kernel. For full isolation, run the toolkits in a VM.
+A box shares the host kernel. For full isolation, run them in a VM.
 With docker, a box that declares caps starts as root with only SETUID, SETGID and SETPCAP, then `setpriv` drops to your user with the declared caps. Rootless podman needs no such step.
 
 ## Development

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# redzone: run WhiteMuush toolkits in a fresh, hardened Debian box.
+# redzone: run any toolkit or script in a fresh, hardened Debian box.
 set -euo pipefail
 
 RZ_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
