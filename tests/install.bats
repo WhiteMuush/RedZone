@@ -17,7 +17,7 @@ install() { run env RZ_BIN_DIR="${BIN}" XDG_DATA_HOME="${BATS_TEST_TMPDIR}/data"
     cd "${BATS_TEST_TMPDIR}"
     run "${BIN}/redzone" version
     [ "$status" -eq 0 ]
-    [ "$output" = "redzone 0.1.0" ]
+    [ "$output" = "redzone $(rz_version)" ]
 }
 
 @test "installing twice changes nothing and succeeds" {

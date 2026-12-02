@@ -93,7 +93,7 @@ extract() {
 
 build_image() {
     local log="${TMP_DIR}/image-build.log"
-    say "Building the base image with $1 (one-time, a few minutes)"
+    say "Building the base image with $1 (about 750 MB of disk, one-time, a few minutes)"
     if ! RZ_RUNTIME="$1" "${APP_ROOT}/${VERSION}/image/build.sh" > "${log}" 2>&1; then
         tail -n 30 -- "${log}" >&2
         fail "the base image did not build" "Run again; if it fails again, open an issue with the output above."

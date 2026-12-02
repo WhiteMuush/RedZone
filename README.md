@@ -18,7 +18,7 @@ RedZone runs any toolkit or script in a fresh, hardened Debian box, on any Linux
 curl -fsSL https://github.com/WhiteMuush/RedZone/releases/latest/download/install.sh | bash
 ```
 
-The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (one-time, a few minutes) and links `redzone` into `~/.local/bin`. Run the same command again to update. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
+The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (about 750 MB of disk, one-time, a few minutes; see [Disk space](#disk-space)) and links `redzone` into `~/.local/bin`. Run the same command again to update. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
 
 Then, once per toolkit, from its folder:
 
@@ -26,6 +26,31 @@ Then, once per toolkit, from its folder:
 cd ~/path/to/Nuke && redzone run .   # runs it and registers its call_name
 redzone nuke                          # afterwards, from any folder
 ```
+
+## Disk space
+
+RedZone builds its images on your machine, once, and reuses them. Plan for **about 750 MB** for the shared base, plus one image per toolkit you run: **about 2.5 GB** with the five WhiteMuush toolkits.
+
+| Image | Disk | What takes the space |
+|---|---|---|
+| Base, shared by every toolkit | 750 MB | Debian 13 slim (80 MB), the Go toolchain (280 MB) and the C build tools (260 MB) that toolkits use to compile their tools, plus git, curl and Python |
+| Nuke | +370 MB | kubectl (60 MB) and helm (64 MB); stress-ng pulls LLVM and Mesa (190 MB) for its GPU stressors |
+| sandevistan | +855 MB | hashcat and its CPU OpenCL runtime (pocl, LLVM, Clang: 340 MB), then hydra, john, sqlmap, recon-ng and the scanners |
+| Kraken | +41 MB | nmap and its scripts |
+| Ghostline | +184 MB | Samba and LDAP clients, impacket, ICU (36 MB) |
+| FeedYourSpider | +255 MB | tshark and the Wireshark libraries (126 MB), whatweb (Ruby) |
+
+Measured on x86_64 in December 2026: sizes move with Debian package updates.
+
+**Old images stay behind.** When an update changes the base image or a `box.conf`, RedZone builds a new image under a new tag and keeps the old one. On a machine that updates or rebuilds often, these leftovers can grow to several GB. To see and reclaim them:
+
+```bash
+podman images 'localhost/redzone-*'   # every RedZone image and its size (docker: docker images)
+podman rmi <image>                     # remove one you no longer need
+podman image prune                     # remove untagged layers: all projects, not only RedZone
+```
+
+To remove RedZone completely: `scripts/install.sh --uninstall` (from the release folder `~/.local/share/redzone/app/<version>` or your clone), then delete `~/.config/redzone`, `~/.local/share/redzone` (your toolkit outputs are there) and the `localhost/redzone-*` images.
 
 ## Quick start (local build)
 

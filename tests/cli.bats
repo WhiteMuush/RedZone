@@ -3,7 +3,7 @@ setup() { load helper; }
 @test "redzone version prints the version" {
     run "${RZ_ROOT}/redzone" version
     [ "$status" -eq 0 ]
-    [ "$output" = "redzone 0.1.0" ]
+    [ "$output" = "redzone $(rz_version)" ]
 }
 
 @test "redzone help prints the usage" {
