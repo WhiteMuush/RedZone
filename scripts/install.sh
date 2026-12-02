@@ -37,6 +37,7 @@ ensure_link() {
 check_path() {
     if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
         rz_warn "${BIN_DIR} is not on your PATH. Add this line to your shell rc file:"
+        # shellcheck disable=SC2016  # $PATH is printed literally, for the rc file
         printf '    export PATH="%s:$PATH"\n' "${BIN_DIR}" >&2
     fi
 }
