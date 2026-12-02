@@ -42,4 +42,4 @@ jobs:
       - name: Build the base image
         run: image/build.sh
       - name: Integration tests
-        run: bats tests/image.bats
+        run: bats tests/image.bats tests/security.bats
