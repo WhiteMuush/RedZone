@@ -3,7 +3,7 @@ setup() {
     BIN="${BATS_TEST_TMPDIR}/bin"
 }
 
-install() { run env RZ_BIN_DIR="${BIN}" PATH="${BIN}:/usr/bin:/bin" "${RZ_ROOT}/scripts/install.sh" "$@"; }
+install() { run env RZ_BIN_DIR="${BIN}" XDG_DATA_HOME="${BATS_TEST_TMPDIR}/data" PATH="${BIN}:/usr/local/bin:/usr/bin:/bin" "${RZ_ROOT}/scripts/install.sh" "$@"; }
 
 @test "install links redzone into the bin folder" {
     install
@@ -57,4 +57,20 @@ install() { run env RZ_BIN_DIR="${BIN}" PATH="${BIN}:/usr/bin:/bin" "${RZ_ROOT}/
     install --bogus
     [ "$status" -eq 2 ]
     [[ "$output" == *"Usage:"* ]]
+}
+
+@test "the link of an older release is replaced" {
+    mkdir -p "${BIN}" "${BATS_TEST_TMPDIR}/data/redzone/app/0.0.1"
+    ln -s "${BATS_TEST_TMPDIR}/data/redzone/app/0.0.1/redzone" "${BIN}/redzone"
+    install
+    [ "$status" -eq 0 ]
+    [ "$(readlink -f "${BIN}/redzone")" = "$(readlink -f "${RZ_ROOT}/redzone")" ]
+}
+
+@test "a link to another clone is not a release and is kept" {
+    mkdir -p "${BIN}"
+    ln -s /somewhere/else/redzone "${BIN}/redzone"
+    install
+    [ "$status" -eq 1 ]
+    [ "$(readlink "${BIN}/redzone")" = /somewhere/else/redzone ]
 }
