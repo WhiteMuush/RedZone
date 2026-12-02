@@ -5,7 +5,7 @@ Status: draft, waiting for review
 
 ## 1. Goal
 
-RedZone is a box manager shared by all the WhiteMuush toolkits.
+RedZone is a box manager for any toolkit or script. The WhiteMuush toolkits are its first users.
 
 A user clones a toolkit and runs `./kraken.sh`: the toolkit runs directly on their machine. A user who wants isolation installs RedZone separately and runs `redzone kraken`: whatever their Linux distro, the toolkit then runs inside a hardened Debian box, with nothing to understand about containers.
 
