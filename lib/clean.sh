@@ -86,7 +86,7 @@ rz_cmd_clean() {
 
 # rz_cmd_remove <call_name> [--data] [--yes]: forget a toolkit and remove its images.
 rz_cmd_remove() {
-    local call="" data=0 yes=0 dir name rt info tag ref data_dir=""
+    local call="" data=0 yes=0 dir name rt info ref data_dir=""
     local -a targets=()
     while (( $# )); do
         case "$1" in
@@ -101,7 +101,7 @@ rz_cmd_remove() {
     dir="$(rz_registry_get "${call}")" || { rz_fail "unknown toolkit: ${call}" "See the known ones with: redzone list"; return 1; }
     rt="$(_rz_manage_runtime)" || return 1
     if info="$(_rz_tk_info "${dir}" "")"; then
-        IFS=$'\t' read -r name tag <<< "${info}"
+        IFS=$'\t' read -r name _ <<< "${info}"
     else
         name="${call}"
         rz_warn "${dir}/box.conf unreadable: using the call name '${call}' for its images and data."
