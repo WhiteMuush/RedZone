@@ -7,6 +7,8 @@ _redzone() {
         mapfile -t COMPREPLY < <(compgen -W "$(redzone _complete 2>/dev/null)" -- "${cur}")
     elif (( COMP_CWORD == 2 )) && [[ "${COMP_WORDS[1]}" == run ]]; then
         mapfile -t COMPREPLY < <(compgen -W "$(redzone _complete names 2>/dev/null)" -- "${cur}"; compgen -d -- "${cur}")
+    elif (( COMP_CWORD == 2 )) && [[ "${COMP_WORDS[1]}" == remove ]]; then
+        mapfile -t COMPREPLY < <(compgen -W "$(redzone _complete names 2>/dev/null)" -- "${cur}")
     elif (( COMP_CWORD == 2 )) && [[ "${COMP_WORDS[1]}" == completion ]]; then
         mapfile -t COMPREPLY < <(compgen -W "zsh bash" -- "${cur}")
     fi

@@ -38,3 +38,18 @@ rz_registry_set() {
     chmod 600 -- "${tmp}"
     mv -f -- "${tmp}" "${file}"
 }
+
+# rz_registry_del <call_name>: forget the entry; the others stay. Atomic like rz_registry_set.
+rz_registry_del() {
+    local file tmp line
+    file="$(rz_registry_file)"
+    [[ -r "${file}" ]] || return 0
+    tmp="$(mktemp "${file}.XXXXXX")"
+    while IFS= read -r line; do
+        if [[ "${line%%=*}" != "$1" ]]; then
+            printf '%s\n' "${line}"
+        fi
+    done < "${file}" > "${tmp}"
+    chmod 600 -- "${tmp}"
+    mv -f -- "${tmp}" "${file}"
+}

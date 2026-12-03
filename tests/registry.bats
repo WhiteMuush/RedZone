@@ -37,3 +37,11 @@ setup() {
     rz_registry_set nuke /opt/Nuke
     [ "$(stat -c %a "${REG}")" = 600 ]
 }
+
+@test "deleting a name keeps the others" {
+    rz_registry_set nuke /opt/Nuke
+    rz_registry_set kraken /opt/Kraken
+    rz_registry_del nuke
+    not rz_registry_get nuke
+    [ "$(rz_registry_get kraken)" = /opt/Kraken ]
+}

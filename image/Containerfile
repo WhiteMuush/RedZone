@@ -1,6 +1,9 @@
 # RedZone base image: the shared, minimal Debian every toolkit layer builds on.
 FROM docker.io/library/debian:trixie-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
 
+# Lets `redzone clean` find untagged RedZone leftovers without touching other images.
+LABEL org.whitemuush.redzone=1
+
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 

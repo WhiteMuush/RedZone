@@ -5,10 +5,10 @@ _redzone() {
     if (( CURRENT == 2 )); then
         choices=(${(f)"$(redzone _complete 2>/dev/null)"})
         compadd -a choices
-    elif (( CURRENT == 3 )) && [[ ${words[2]} == run ]]; then
+    elif (( CURRENT == 3 )) && [[ ${words[2]} == (run|remove) ]]; then
         choices=(${(f)"$(redzone _complete names 2>/dev/null)"})
         compadd -a choices
-        _files -/
+        [[ ${words[2]} == run ]] && _files -/
     elif (( CURRENT == 3 )) && [[ ${words[2]} == completion ]]; then
         compadd zsh bash
     fi
