@@ -19,6 +19,11 @@ rz_layer_containerfile() {
             printf 'RUN curl -fsSLo /tmp/%s %s \\\n' "${b}" "${url}"
             printf ' && echo "%s  /tmp/%s" | sha256sum -c - \\\n' "${sha}" "${b}"
             printf ' && install -m 0755 /tmp/%s /usr/local/bin/%s && rm -f /tmp/%s\n' "${b}" "${b}" "${b}"
+        elif [[ "${kind}" == tree ]]; then
+            printf 'RUN curl -fsSLo /tmp/%s.tgz %s \\\n' "${b}" "${url}"
+            printf ' && echo "%s  /tmp/%s.tgz" | sha256sum -c - \\\n' "${sha}" "${b}"
+            printf ' && mkdir -p /opt/%s && tar -xzf /tmp/%s.tgz -C /opt/%s --strip-components=1 \\\n' "${b}" "${b}" "${b}"
+            printf ' && ln -sf /opt/%s/%s /usr/local/bin/%s && rm -f /tmp/%s.tgz\n' "${b}" "${member}" "${b}" "${b}"
         else
             printf 'RUN curl -fsSLo /tmp/%s.tgz %s \\\n' "${b}" "${url}"
             printf ' && echo "%s  /tmp/%s.tgz" | sha256sum -c - \\\n' "${sha}" "${b}"

@@ -56,3 +56,12 @@ setup() {
     run rz_layer_containerfile base amd64
     [[ "$output" != *pipx* ]]
 }
+
+@test "a tree is checked, unpacked under /opt and linked into the PATH" {
+    RZ_BINARIES="nikto"
+    run rz_layer_containerfile base amd64
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"fb0dc4b2bc92cb31f8069f64ea4d47295bcd11067a7184da955743de7d97709d  /tmp/nikto.tgz\" | sha256sum -c -"* ]]
+    [[ "$output" == *"mkdir -p /opt/nikto && tar -xzf /tmp/nikto.tgz -C /opt/nikto --strip-components=1"* ]]
+    [[ "$output" == *"ln -sf /opt/nikto/program/nikto.pl /usr/local/bin/nikto"* ]]
+}

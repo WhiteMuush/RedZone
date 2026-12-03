@@ -119,7 +119,7 @@ Only `name` and `entry` are required. `call_name` defaults to `name`: the first 
 Where a tool comes from:
 
 - `packages`: Debian packages, installed with apt.
-- `binaries`: tools not in Debian, downloaded at a version and SHA-256 pinned in `lib/binaries.sh`.
+- `binaries`: tools not in Debian, downloaded at a version and SHA-256 pinned in `lib/binaries.sh`. A single file goes to `/usr/local/bin`; a script tool such as `nikto` is kept whole in `/opt/<name>` and linked into the PATH. Its interpreter goes in `packages`.
 - `pipx`: Python tools not in Debian. Each one gets its own virtual environment, away from the system Python. The version is required: `name==version` from PyPI, or `git+https://host/repo@tag` (a tag or a commit). A tool that fails to install stops the build.
 
 ## Security model

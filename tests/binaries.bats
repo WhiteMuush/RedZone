@@ -20,3 +20,10 @@ setup() { load helper; rz_load; }
     run rz_binary_known netcat
     [ "$status" -eq 1 ]
 }
+
+@test "nikto is a tree pinned to 2.5.0, the same archive on every arch" {
+    run rz_binary_spec nikto amd64
+    [ "$status" -eq 0 ]
+    [ "$output" = "https://github.com/sullo/nikto/archive/refs/tags/2.5.0.tar.gz fb0dc4b2bc92cb31f8069f64ea4d47295bcd11067a7184da955743de7d97709d tree program/nikto.pl" ]
+    [ "$(rz_binary_spec nikto arm64)" = "$output" ]
+}
