@@ -2,7 +2,7 @@
 # lib/complete.sh: shell completion for redzone. Source-only.
 
 # The commands offered by redzone <Tab>; _complete stays hidden.
-RZ_COMMANDS=(run ps list df clean remove completion version help)
+RZ_COMMANDS=(run ps list df clean remove uninstall completion version help)
 
 # rz_cmd_completion <zsh|bash>: print the completion script to eval.
 rz_cmd_completion() {

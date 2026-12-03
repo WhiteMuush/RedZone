@@ -46,10 +46,28 @@ _rz_dangling() {
     "$1" images --filter dangling=true --filter "label=${RZ_LABEL}" --format '{{.ID}}' 2>/dev/null || true
 }
 
+# _rz_clean_targets <rt> <all:0|1>: images to remove, one per line, children first and the base last.
+# Without all: old toolkit images and labelled leftovers. With all: every RedZone image.
+_rz_clean_targets() {
+    local rt="$1" all="$2" current ref
+    local -a bases=()
+    current="$(_rz_current_tags "$(_rz_base_id "${rt}")")"
+    while IFS= read -r ref; do
+        [[ -n "${ref}" ]] || continue
+        if [[ "${ref}" == localhost/redzone-base:* ]]; then
+            if (( all )); then bases+=("${ref}"); fi
+        elif (( all )) || ! grep -qxF -- "${ref}" <<< "${current}"; then
+            printf '%s\n' "${ref}"
+        fi
+    done <<< "$(_rz_redzone_images "${rt}")"
+    _rz_dangling "${rt}"
+    if (( ${#bases[@]} )); then printf '%s\n' "${bases[@]}"; fi
+}
+
 # rz_cmd_clean [--all] [--yes]: remove old images; --all removes every RedZone image.
 rz_cmd_clean() {
-    local all=0 yes=0 rt base_id current ref
-    local -a targets=() bases=()
+    local all=0 yes=0 rt
+    local -a targets=()
     while (( $# )); do
         case "$1" in
             --all) all=1 ;;
@@ -59,21 +77,7 @@ rz_cmd_clean() {
         shift
     done
     rt="$(_rz_manage_runtime)" || return 1
-    base_id="$(_rz_base_id "${rt}")"
-    current="$(_rz_current_tags "${base_id}")"
-    while IFS= read -r ref; do
-        [[ -n "${ref}" ]] || continue
-        if [[ "${ref}" == localhost/redzone-base:* ]]; then
-            (( all )) && bases+=("${ref}")
-        elif (( all )) || ! grep -qxF -- "${ref}" <<< "${current}"; then
-            targets+=("${ref}")
-        fi
-    done <<< "$(_rz_redzone_images "${rt}")"
-    while IFS= read -r ref; do
-        [[ -n "${ref}" ]] && targets+=("${ref}")
-    done <<< "$(_rz_dangling "${rt}")"
-    # Children before their parent: the base goes last.
-    targets+=("${bases[@]}")
+    mapfile -t targets < <(_rz_clean_targets "${rt}" "${all}" | grep .)
     if (( ${#targets[@]} == 0 )); then
         echo "Nothing to clean."
         return 0
