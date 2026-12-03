@@ -65,3 +65,13 @@ setup() {
     [[ "$output" == *"mkdir -p /opt/nikto && tar -xzf /tmp/nikto.tgz -C /opt/nikto --strip-components=1"* ]]
     [[ "$output" == *"ln -sf /opt/nikto/program/nikto.pl /usr/local/bin/nikto"* ]]
 }
+
+@test "a zip is checked, extracted with python3 and installed" {
+    RZ_BINARIES="subfinder"
+    run rz_layer_containerfile base amd64
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37  /tmp/subfinder.zip\" | sha256sum -c -"* ]]
+    [[ "$output" == *"python3 -m zipfile -e /tmp/subfinder.zip /tmp/subfinder.d"* ]]
+    [[ "$output" == *"install -m 0755 /tmp/subfinder.d/subfinder /usr/local/bin/subfinder"* ]]
+    [[ "$output" == *"rm -rf /tmp/subfinder.zip /tmp/subfinder.d"* ]]
+}

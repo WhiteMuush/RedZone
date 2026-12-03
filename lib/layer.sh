@@ -19,6 +19,13 @@ rz_layer_containerfile() {
             printf 'RUN curl -fsSLo /tmp/%s %s \\\n' "${b}" "${url}"
             printf ' && echo "%s  /tmp/%s" | sha256sum -c - \\\n' "${sha}" "${b}"
             printf ' && install -m 0755 /tmp/%s /usr/local/bin/%s && rm -f /tmp/%s\n' "${b}" "${b}" "${b}"
+        elif [[ "${kind}" == zip ]]; then
+            # python3 is in the base image; unzip is not.
+            printf 'RUN curl -fsSLo /tmp/%s.zip %s \\\n' "${b}" "${url}"
+            printf ' && echo "%s  /tmp/%s.zip" | sha256sum -c - \\\n' "${sha}" "${b}"
+            printf ' && python3 -m zipfile -e /tmp/%s.zip /tmp/%s.d \\\n' "${b}" "${b}"
+            printf ' && install -m 0755 /tmp/%s.d/%s /usr/local/bin/%s \\\n' "${b}" "${member}" "${b}"
+            printf ' && rm -rf /tmp/%s.zip /tmp/%s.d\n' "${b}" "${b}"
         elif [[ "${kind}" == tree ]]; then
             printf 'RUN curl -fsSLo /tmp/%s.tgz %s \\\n' "${b}" "${url}"
             printf ' && echo "%s  /tmp/%s.tgz" | sha256sum -c - \\\n' "${sha}" "${b}"
