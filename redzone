@@ -4,6 +4,7 @@ set -euo pipefail
 
 RZ_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 readonly RZ_ROOT
+# shellcheck disable=SC2034  # read by lib/update.sh
 readonly RZ_VERSION="0.2.0"
 
 for _rz_lib in "${RZ_ROOT}"/lib/*.sh; do
@@ -13,7 +14,7 @@ done
 unset _rz_lib
 
 rz_usage() {
-    printf 'Usage: redzone run <toolkit_dir>\n       redzone run <call_name>\n       redzone <call_name>\n       redzone ps        running boxes\n       redzone list      known toolkits and their images\n       redzone df        disk used by images and data\n       redzone clean [--all] [--yes]           remove old images (--all: every RedZone image)\n       redzone remove <call_name> [--data] [--yes]   forget a toolkit and its images\n       redzone uninstall [--purge] [--yes]     remove RedZone (--purge: also your toolkit data)\n       redzone completion zsh|bash\n       redzone version\n'
+    printf 'Usage: redzone run <toolkit_dir>\n       redzone run <call_name>\n       redzone <call_name>\n       redzone ps        running boxes\n       redzone list      known toolkits and their images\n       redzone df        disk used by images and data\n       redzone clean [--all] [--yes]           remove old images (--all: every RedZone image)\n       redzone remove <call_name> [--data] [--yes]   forget a toolkit and its images\n       redzone uninstall [--purge] [--yes]     remove RedZone (--purge: also your toolkit data)\n       redzone update    install the latest release\n       redzone completion zsh|bash\n       redzone version\n'
 }
 
 main() {
@@ -27,7 +28,8 @@ main() {
         uninstall)         shift; rz_cmd_uninstall "$@" ;;
         completion)        shift; rz_cmd_completion "$@" ;;
         _complete)         shift; rz_cmd_complete "$@" ;;
-        version|--version) printf 'redzone %s\n' "${RZ_VERSION}" ;;
+        update)            shift; rz_cmd_update "$@" ;;
+        version|--version) rz_cmd_version ;;
         ""|help|-h|--help) rz_usage ;;
         *)
             if rz_registry_get "$1" >/dev/null; then

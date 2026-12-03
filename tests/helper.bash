@@ -1,5 +1,7 @@
 # Shared bats helpers for RedZone.
 RZ_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." && pwd)"
+# Offline by default: only tests/update.bats lets `redzone version` look for a release.
+export RZ_NO_UPDATE_CHECK=1
 
 # Source every library, the same way the entry script does.
 rz_load() {
