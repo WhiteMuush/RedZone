@@ -52,12 +52,16 @@ redzone list   # known toolkits: image built, outdated or absent, and data size
 redzone df     # every RedZone image (base, current, old), each data folder, and a total
 ```
 
-`df` marks the leftovers as `old`. Until `redzone clean` exists, remove them by hand:
+`df` marks the leftovers as `old`. To reclaim them:
 
 ```bash
-podman rmi <image>                     # remove one you no longer need (docker: docker rmi)
-podman image prune                     # remove untagged layers: all projects, not only RedZone
+redzone clean                  # old images and untagged RedZone leftovers; current images stay
+redzone clean --all            # every RedZone image, rebuilt on the next run
+redzone remove nuke            # forget a toolkit and remove its images
+redzone remove nuke --data     # same, and delete its data folder
 ```
+
+Each command lists what goes and its size, then asks. Without a terminal (scripts, CI) add `--yes`. Your toolkit data is never deleted unless you pass `--data`, and RedZone only touches its own images: `localhost/redzone-*`, and untagged images carrying the label `org.whitemuush.redzone=1`.
 
 To remove RedZone completely: `scripts/install.sh --uninstall` (from the release folder `~/.local/share/redzone/app/<version>` or your clone), then delete `~/.config/redzone`, `~/.local/share/redzone` (your toolkit outputs are there) and the `localhost/redzone-*` images.
 

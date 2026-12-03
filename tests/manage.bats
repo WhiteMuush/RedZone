@@ -3,49 +3,8 @@ setup() {
     rz_load
     export XDG_CONFIG_HOME="${BATS_TEST_TMPDIR}/config"
     export XDG_DATA_HOME="${BATS_TEST_TMPDIR}/data"
-    FAKE="${BATS_TEST_TMPDIR}/fake"
-    mkdir -p "${FAKE}"
-    : > "${FAKE}/ps"
-    : > "${FAKE}/images"
-    : > "${FAKE}/inspect"
-    # The fake runtime answers from files: ps, images, and "ref id size" lines for inspect.
-    cat > "${FAKE}/rt" <<'EOF'
-#!/usr/bin/env bash
-d="$(dirname "$0")"
-case "$1" in
-    ps)     cat "$d/ps" ;;
-    images) cat "$d/images" ;;
-    image)
-        ref="${@: -1}"
-        while read -r r id size; do
-            if [[ "$r" == "$ref" ]]; then
-                if [[ "$*" == *".Id"* ]]; then echo "$id"; else echo "$size"; fi
-                exit 0
-            fi
-        done < "$d/inspect"
-        exit 1 ;;
-esac
-EOF
-    chmod +x "${FAKE}/rt"
-    export RZ_RUNTIME="${FAKE}/rt"
+    rz_fake_runtime
     export RZ_BASE_IMAGE=localhost/redzone-base:dev
-}
-
-# mk_toolkit <name>: a toolkit folder with a minimal box.conf, registered.
-mk_toolkit() {
-    local d="${BATS_TEST_TMPDIR}/tk-$1"
-    mkdir -p "${d}"
-    printf 'name=%s\nentry=run.sh\n' "$1" > "${d}/box.conf"
-    : > "${d}/run.sh"
-    rz_registry_set "$1" "${d}"
-}
-
-# current_tag <name>: the tag `redzone run` would build for that toolkit.
-current_tag() {
-    (
-        rz_conf_load "${BATS_TEST_TMPDIR}/tk-$1/box.conf"
-        rz_layer_tag sha256:base "$(rz_layer_containerfile "${RZ_BASE_IMAGE}" "$(rz_host_arch)")"
-    )
 }
 
 @test "management commands are reserved call names" {
