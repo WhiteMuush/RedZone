@@ -42,11 +42,18 @@ RedZone builds its images on your machine, once, and reuses them. Plan for **abo
 
 Measured on x86_64 in December 2026: sizes move with Debian package updates.
 
-**Old images stay behind.** When an update changes the base image or a `box.conf`, RedZone builds a new image under a new tag and keeps the old one. On a machine that updates or rebuilds often, these leftovers can grow to several GB. To see and reclaim them:
+**Old images stay behind.** When an update changes the base image or a `box.conf`, RedZone builds a new image under a new tag and keeps the old one. On a machine that updates or rebuilds often, these leftovers can grow to several GB. To see them:
 
 ```bash
-podman images 'localhost/redzone-*'   # every RedZone image and its size (docker: docker images)
-podman rmi <image>                     # remove one you no longer need
+redzone ps     # boxes running now
+redzone list   # known toolkits: image built, outdated or absent, and data size
+redzone df     # every RedZone image (base, current, old), each data folder, and a total
+```
+
+`df` marks the leftovers as `old`. Until `redzone clean` exists, remove them by hand:
+
+```bash
+podman rmi <image>                     # remove one you no longer need (docker: docker rmi)
 podman image prune                     # remove untagged layers: all projects, not only RedZone
 ```
 

@@ -13,12 +13,15 @@ done
 unset _rz_lib
 
 rz_usage() {
-    printf 'Usage: redzone run <toolkit_dir>\n       redzone run <call_name>\n       redzone <call_name>\n       redzone version\n'
+    printf 'Usage: redzone run <toolkit_dir>\n       redzone run <call_name>\n       redzone <call_name>\n       redzone ps        running boxes\n       redzone list      known toolkits and their images\n       redzone df        disk used by images and data\n       redzone version\n'
 }
 
 main() {
     case "${1:-}" in
         run)               shift; rz_cmd_run "$@" ;;
+        ps)                rz_cmd_ps ;;
+        list)              rz_cmd_list ;;
+        df)                rz_cmd_df ;;
         version|--version) printf 'redzone %s\n' "${RZ_VERSION}" ;;
         ""|help|-h|--help) rz_usage ;;
         *)
