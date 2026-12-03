@@ -63,7 +63,23 @@ redzone remove nuke --data     # same, and delete its data folder
 
 Each command lists what goes and its size, then asks. Without a terminal (scripts, CI) add `--yes`. Your toolkit data is never deleted unless you pass `--data`, and RedZone only touches its own images: `localhost/redzone-*`, and untagged images carrying the label `org.whitemuush.redzone=1`.
 
-To remove RedZone completely: `scripts/install.sh --uninstall` (from the release folder `~/.local/share/redzone/app/<version>` or your clone), then delete `~/.config/redzone`, `~/.local/share/redzone` (your toolkit outputs are there) and the `localhost/redzone-*` images.
+### Where RedZone keeps things
+
+| What | Where | Removed by |
+|---|---|---|
+| The `redzone` command (a link) | `~/.local/bin/redzone` | `uninstall` |
+| Shell setup (PATH, Tab completion) | the `# >>> redzone >>>` block in `~/.zshrc` or `~/.bashrc` | `uninstall` |
+| Registered toolkits | `~/.config/redzone/toolkits` | `remove`, `uninstall` |
+| Downloaded releases | `~/.local/share/redzone/app/<version>` | `uninstall` |
+| Images | `localhost/redzone-*` in podman or docker | `clean`, `remove`, `uninstall` |
+| Your toolkit outputs | `~/.local/share/redzone/<toolkit>` | `remove --data`, `uninstall --purge` |
+
+To remove RedZone completely:
+
+```bash
+redzone uninstall           # everything above except your toolkit outputs
+redzone uninstall --purge   # your toolkit outputs too
+```
 
 ## Quick start (local build)
 
