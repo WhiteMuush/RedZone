@@ -27,6 +27,11 @@ rz_layer_containerfile() {
             printf ' && rm -rf /tmp/%s.tgz /tmp/%s\n' "${b}" "${member%%/*}"
         fi
     done
+    # One RUN per tool: a failed install names the tool in the build output.
+    # Root install under /opt/pipx keeps every tool in its own venv, off the system Python.
+    for spec in ${RZ_PIPX}; do
+        printf "RUN PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin PIPX_MAN_DIR=/usr/local/share/man PIP_NO_CACHE_DIR=1 pipx install '%s'\n" "${spec}"
+    done
     printf 'USER redzone\n'
 }
 

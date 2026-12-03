@@ -104,6 +104,7 @@ call_name=nuke
 entry=nuke.sh
 packages=iproute2 stress-ng
 binaries=kubectl helm
+pipx=impacket==0.13.1 git+https://github.com/Pennyw0rth/NetExec@v1.5.1
 caps=
 network=host
 mounts=kube
@@ -114,6 +115,12 @@ pids=1024
 ```
 
 Only `name` and `entry` are required. `call_name` defaults to `name`: the first run by path (`cd <toolkit> && redzone run .`) registers it in `~/.config/redzone/toolkits`, then `redzone <call_name>` works from any folder. Allowed capabilities: `NET_RAW`, `NET_ADMIN`, `NET_BIND_SERVICE`.
+
+Where a tool comes from:
+
+- `packages`: Debian packages, installed with apt.
+- `binaries`: tools not in Debian, downloaded at a version and SHA-256 pinned in `lib/binaries.sh`.
+- `pipx`: Python tools not in Debian. Each one gets its own virtual environment, away from the system Python. The version is required: `name==version` from PyPI, or `git+https://host/repo@tag` (a tag or a commit). A tool that fails to install stops the build.
 
 ## Security model
 

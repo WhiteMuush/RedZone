@@ -41,3 +41,18 @@ setup() {
     [ "$(rz_layer_tag sha256:base1 "recipe-b")" != "${a}" ]
     [ "$(rz_layer_tag sha256:base2 "recipe-a")" != "${a}" ]
 }
+
+@test "pipx tools go to /opt/pipx with their commands in /usr/local/bin" {
+    RZ_PIPX="netexec==1.4.0 git+https://github.com/cddmp/enum4linux-ng@v1.3.4"
+    run rz_layer_containerfile base amd64
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin"*"pipx install 'netexec==1.4.0'"* ]]
+    [[ "$output" == *"pipx install 'git+https://github.com/cddmp/enum4linux-ng@v1.3.4'"* ]]
+    [ "${lines[-1]}" = "USER redzone" ]
+}
+
+@test "no pipx step when there are no pipx tools" {
+    RZ_PIPX=""
+    run rz_layer_containerfile base amd64
+    [[ "$output" != *pipx* ]]
+}

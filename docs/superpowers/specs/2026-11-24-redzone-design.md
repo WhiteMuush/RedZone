@@ -122,7 +122,7 @@ cpus=2
 
 - `packages`: Debian packages, installed with `apt`.
 - `binaries`: tools that are not in Debian (`kubectl`, `helm`). The manager installs them from a list of known tools, each pinned to a version and a SHA-256 checksum.
-- `apt_repos` (added with the toolkit migrations, plan 4): extra repositories. The only one planned is `kali`, added with its pinned key and an apt priority below Debian, so it never replaces Debian packages.
+- `pipx` (issue #35, replaces the planned `apt_repos`): Python tools that Debian does not package, each in its own virtual environment under `/opt/pipx`, at a pinned version (`name==version` or `git+https://host/repo@tag`). No Kali repository: mixing Kali and Debian packages can replace Debian libraries and changes every day. It stays a last resort for a tool that cannot be installed this way.
 - `caps`: Linux capabilities to add, for example `NET_RAW NET_ADMIN` for Kraken. Empty means none.
 - `network`: `private` (default) or `host`.
 - `mounts`: optional host folders. Only `kube` exists in v1: `~/.kube`, read-only, mounted at `/run/redzone/kube` with `KUBECONFIG` pointing to it.

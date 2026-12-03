@@ -10,7 +10,7 @@ RZ_CAPS_ALLOWED=(NET_RAW NET_ADMIN NET_BIND_SERVICE)
 RZ_RESERVED_NAMES=(run version help ps list df clean remove uninstall update base completion)
 
 _rz_conf_reset() {
-    RZ_NAME="" RZ_CALL_NAME="" RZ_ENTRY="" RZ_PACKAGES="" RZ_BINARIES="" RZ_CAPS=""
+    RZ_NAME="" RZ_CALL_NAME="" RZ_ENTRY="" RZ_PACKAGES="" RZ_BINARIES="" RZ_PIPX="" RZ_CAPS=""
     RZ_NETWORK="private" RZ_MOUNTS="" RZ_HOST_MODULES=""
     RZ_MEMORY="2g" RZ_CPUS="2" RZ_PIDS="1024"
 }
@@ -37,6 +37,20 @@ _rz_conf_binaries_ok() {
     read -ra list <<< "$1"
     for b in "${list[@]}"; do
         rz_binary_known "${b}" || return 1
+    done
+}
+
+# Pinned only: name==version from PyPI, or a git URL at a tag or commit.
+# The charset also keeps the spec safe inside the generated RUN line.
+_rz_conf_pipx_ok() {
+    local s
+    local -a list
+    local pypi='^[A-Za-z0-9][A-Za-z0-9._-]*==[A-Za-z0-9][A-Za-z0-9.+-]*$'
+    local git='^git\+https://[A-Za-z0-9.-]+(/[A-Za-z0-9_.-]+)+@[A-Za-z0-9][A-Za-z0-9._/-]*$'
+    read -ra list <<< "$1"
+    for s in "${list[@]}"; do
+        [[ "${s}" != *..* ]] || return 1
+        [[ "${s}" =~ ${pypi} || "${s}" =~ ${git} ]] || return 1
     done
 }
 
@@ -73,6 +87,9 @@ rz_conf_load() {
             binaries)
                 [[ -z "${val}" ]] || _rz_conf_binaries_ok "${val}" || { _rz_conf_bad "${n}" binaries "tools listed in lib/binaries.sh"; return 1; }
                 RZ_BINARIES="${val}" ;;
+            pipx)
+                [[ -z "${val}" ]] || _rz_conf_pipx_ok "${val}" || { _rz_conf_bad "${n}" pipx "pinned Python tools, like netexec==1.4.0 or git+https://host/repo@tag"; return 1; }
+                RZ_PIPX="${val}" ;;
             caps)
                 _rz_conf_caps_ok "${val}" || { _rz_conf_bad "${n}" caps "only ${RZ_CAPS_ALLOWED[*]}"; return 1; }
                 RZ_CAPS="${val}" ;;
@@ -96,7 +113,7 @@ rz_conf_load() {
                 [[ "${val}" =~ ^[1-9][0-9]*$ ]] || { _rz_conf_bad "${n}" pids "a whole number like 1024"; return 1; }
                 RZ_PIDS="${val}" ;;
             *)
-                rz_fail "box.conf line ${n}: unknown key '${key}'" "Allowed keys: name call_name entry packages binaries caps network mounts host_modules memory cpus pids"
+                rz_fail "box.conf line ${n}: unknown key '${key}'" "Allowed keys: name call_name entry packages binaries pipx caps network mounts host_modules memory cpus pids"
                 return 1 ;;
         esac
     done < "${file}"

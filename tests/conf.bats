@@ -97,3 +97,23 @@ conf() { printf '%s\n' "$@" > "${CONF}"; }
         [[ "$output" == *"reserved"* ]]
     done
 }
+
+@test "pipx accepts pinned versions and git refs" {
+    conf "name=demo" "entry=run.sh" \
+         "pipx=netexec==1.4.0 bloodhound==1.8.0 git+https://github.com/cddmp/enum4linux-ng@v1.3.4"
+    rz_conf_load "${CONF}"
+    [ "${RZ_PIPX}" = "netexec==1.4.0 bloodhound==1.8.0 git+https://github.com/cddmp/enum4linux-ng@v1.3.4" ]
+}
+
+@test "pipx refuses unpinned or unsafe specs" {
+    local bad
+    cd "${BATS_TEST_TMPDIR}"
+    touch netexec==1.0
+    for bad in "pipx=netexec" "pipx=netexec>=1.0" "pipx=netexec==" "pipx=git+https://github.com/a/b" \
+               "pipx=git+http://github.com/a/b@v1" "pipx=netexec==1.0;id" "pipx=netexec==1.0\$(id)" \
+               "pipx=netexec==1.0'" "pipx=netexec==?.0" "pipx=*" "pipx=git+https://x/a/../b@v1"; do
+        conf "name=demo" "entry=run.sh" "${bad}"
+        run rz_conf_load "${CONF}"
+        [ "$status" -eq 1 ] || { echo "accepted: ${bad}"; return 1; }
+    done
+}
