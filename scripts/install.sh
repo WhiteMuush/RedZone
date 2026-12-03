@@ -87,9 +87,19 @@ rc_block() {
 }
 
 # rc_without_block <rc>: the file content minus our block.
+# Pure bash: the release installer runs with a minimal PATH.
 rc_without_block() {
+    local line skip=0
     [[ -e "$1" ]] || return 0
-    awk -v b="${RC_BEGIN}" -v e="${RC_END}" '$0 == b {skip = 1; next} $0 == e {skip = 0; next} !skip' "$1"
+    while IFS= read -r line || [[ -n "${line}" ]]; do
+        if [[ "${line}" == "${RC_BEGIN}" ]]; then
+            skip=1
+        elif [[ "${line}" == "${RC_END}" ]]; then
+            skip=0
+        elif (( ! skip )); then
+            printf '%s\n' "${line}"
+        fi
+    done < "$1"
 }
 
 # rc_write <rc> <content>: write through the path, so a symlinked rc (dotfiles) stays a symlink.

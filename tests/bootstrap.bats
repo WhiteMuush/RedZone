@@ -47,7 +47,8 @@ installer() {
 }
 
 run_installer() {
-    run env -i PATH="${STUB}:${SYS}" HOME="${T}/home" \
+    # SHELL set on purpose: bash fills it from passwd otherwise, which differs between hosts.
+    run env -i PATH="${STUB}:${SYS}" HOME="${T}/home" SHELL=/bin/bash \
         XDG_DATA_HOME="${T}/data" RZ_BIN_DIR="${BIN}" RZ_RELEASE_URL="file://${REL}" \
         bash "${T}/install-$1.sh"
 }
