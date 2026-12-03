@@ -18,7 +18,9 @@ RedZone runs any toolkit or script in a fresh, hardened Debian box, on any Linux
 curl -fsSL https://github.com/WhiteMuush/RedZone/releases/latest/download/install.sh | bash
 ```
 
-The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (about 750 MB of disk, one-time, a few minutes; see [Disk space](#disk-space)) and links `redzone` into `~/.local/bin`. Run the same command again to update. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
+The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (about 750 MB of disk, one-time, a few minutes; see [Disk space](#disk-space)) and links `redzone` into `~/.local/bin`. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
+
+**Update.** `redzone version` tells you when a newer release exists, and `redzone update` installs it with the same SHA-256 check, then deletes the previous release folder. Old images stay until `redzone clean`. These two commands are the only ones that contact GitHub: running a toolkit never does. Set `RZ_NO_UPDATE_CHECK=1` to keep `redzone version` offline.
 
 **Shell setup.** For zsh and bash, the installer adds a block marked `# >>> redzone >>>` at the end of `~/.zshrc` (or `$ZDOTDIR/.zshrc`) or `~/.bashrc`, following `$SHELL`. It puts `~/.local/bin` on the PATH when needed and turns on Tab completion: `redzone <Tab>` offers the commands and your toolkits. Open a new terminal afterwards. Running the installer again keeps a single block, `--uninstall` removes it, and `RZ_NO_RC=1` leaves your rc file alone. Other shells: add the PATH line yourself; completion exists for zsh and bash only (`redzone completion zsh`).
 
@@ -70,7 +72,7 @@ Each command lists what goes and its size, then asks. Without a terminal (script
 | The `redzone` command (a link) | `~/.local/bin/redzone` | `uninstall` |
 | Shell setup (PATH, Tab completion) | the `# >>> redzone >>>` block in `~/.zshrc` or `~/.bashrc` | `uninstall` |
 | Registered toolkits | `~/.config/redzone/toolkits` | `remove`, `uninstall` |
-| Downloaded releases | `~/.local/share/redzone/app/<version>` | `uninstall` |
+| Downloaded releases | `~/.local/share/redzone/app/<version>` | `update` (the previous one), `uninstall` |
 | Images | `localhost/redzone-*` in podman or docker | `clean`, `remove`, `uninstall` |
 | Your toolkit outputs | `~/.local/share/redzone/<toolkit>` | `remove --data`, `uninstall --purge` |
 
