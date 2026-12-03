@@ -20,6 +20,8 @@ curl -fsSL https://github.com/WhiteMuush/RedZone/releases/latest/download/instal
 
 The installer checks your machine and finds podman or docker. It downloads the release archive and refuses it if its SHA-256 differs from the one pinned in the installer. It then builds the base image (about 750 MB of disk, one-time, a few minutes; see [Disk space](#disk-space)) and links `redzone` into `~/.local/bin`. Run the same command again to update. Prefer to read it first? Download `install.sh` from the [latest release](https://github.com/WhiteMuush/RedZone/releases/latest), read it, then run `bash install.sh`.
 
+**Shell setup.** For zsh and bash, the installer adds a block marked `# >>> redzone >>>` at the end of `~/.zshrc` (or `$ZDOTDIR/.zshrc`) or `~/.bashrc`, following `$SHELL`. It puts `~/.local/bin` on the PATH when needed and turns on Tab completion: `redzone <Tab>` offers the commands and your toolkits. Open a new terminal afterwards. Running the installer again keeps a single block, `--uninstall` removes it, and `RZ_NO_RC=1` leaves your rc file alone. Other shells: add the PATH line yourself; completion exists for zsh and bash only (`redzone completion zsh`).
+
 Then, once per toolkit, from its folder:
 
 ```bash

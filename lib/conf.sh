@@ -7,7 +7,7 @@
 RZ_CAPS_ALLOWED=(NET_RAW NET_ADMIN NET_BIND_SERVICE)
 
 # redzone commands: a call_name equal to one of them could never be reached.
-RZ_RESERVED_NAMES=(run version help ps list df clean remove uninstall base)
+RZ_RESERVED_NAMES=(run version help ps list df clean remove uninstall base completion)
 
 _rz_conf_reset() {
     RZ_NAME="" RZ_CALL_NAME="" RZ_ENTRY="" RZ_PACKAGES="" RZ_BINARIES="" RZ_CAPS=""
