@@ -106,3 +106,7 @@ scripts/test.sh                                         # lint + unit tests
 scripts/release.sh publish 0.2.0                        # after tagging v0.2.0: archive + install.sh on GitHub
 image/build.sh && RZ_IT=1 bats tests/image.bats tests/security.bats   # integration
 ```
+
+## License
+
+[MIT](LICENSE)
