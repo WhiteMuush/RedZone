@@ -14,3 +14,14 @@ setup() { load helper; }
     [[ "$output" == *"go version go1."* ]]
     [[ "$output" == *"git version"* ]]
 }
+
+@test "pipx tools run for the redzone user, outside the system Python" {
+    rz_it
+    rz_load
+    RZ_NAME=pipxit RZ_PACKAGES="" RZ_BINARIES="" RZ_PIPX="cowsay==6.1"
+    tag="$(rz_layer_ensure "$(rz_rt)" localhost/redzone-base:dev amd64)"
+    run "$(rz_rt)" run --rm "${tag}" bash -c 'cowsay -t hi; python3 -c "import cowsay" 2>/dev/null && echo leaked || echo isolated'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"hi"* ]]
+    [ "${lines[-1]}" = "isolated" ]
+}
