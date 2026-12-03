@@ -5,7 +5,7 @@ set -euo pipefail
 RZ_ROOT="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
 readonly RZ_ROOT
 # shellcheck disable=SC2034  # read by lib/update.sh
-readonly RZ_VERSION="0.2.0"
+readonly RZ_VERSION="0.3.0"
 
 for _rz_lib in "${RZ_ROOT}"/lib/*.sh; do
     # shellcheck source=/dev/null
